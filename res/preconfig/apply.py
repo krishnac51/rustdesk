@@ -44,6 +44,23 @@ def main():
     # which has none of these settings. Updates come from our own server.
     patch("src/common.rs", "pub fn check_software_update() {\n    if is_custom_client() {\n",
           "pub fn check_software_update() {\n    if true {\n")
+    # Register the same values as defaults so the ID/Relay server dialog shows
+    # them filled in. A cleared field falls back to these, never to blank.
+    defaults = {
+        "custom-rendezvous-server": SERVER,
+        "relay-server": SERVER,
+        "api-server": API_SERVER,
+        "key": key,
+    }
+    inserts = "".join(
+        f'        d.insert("{k}".to_owned(), "{v}".to_owned());\n' for k, v in defaults.items())
+    patch("src/common.rs", "pub fn load_custom_client() {\n",
+          "pub fn load_custom_client() {\n"
+          "    // medycheck: show the built-in server settings in the ID/Relay server dialog.\n"
+          "    {\n"
+          "        let mut d = config::DEFAULT_SETTINGS.write().unwrap();\n"
+          f"{inserts}"
+          "    }\n")
     print("medycheck server settings applied")
 
 
